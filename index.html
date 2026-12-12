@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Theme: light from 7:00 AM to 7:00 PM Pacific time (America/Los_Angeles), dark otherwise.
+  // ?theme=light or ?theme=dark forces a theme (preview only).
+  (function () {
+    function pacificHour(d) {
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d);
+      for (var i = 0; i < parts.length; i++) if (parts[i].type === 'hour') return parseInt(parts[i].value, 10) % 24;
+      return d.getHours();
+    }
+    function compute() {
+      var q = null;
+      try { q = new URLSearchParams(location.search).get('theme'); } catch (e) {}
+      if (q === 'light' || q === 'dark') return q;
+      var h = pacificHour(new Date());
+      return (h >= 7 && h < 19) ? 'light' : 'dark';
+    }
+    window.__siteTheme = { compute: compute, current: compute() };
+    document.documentElement.setAttribute('data-theme', window.__siteTheme.current);
+  })();
+  </script>
 <title>Alistair Ateshian</title>
 <meta name="description" content="Alistair Ateshian">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,6 +65,13 @@
     transition: color 0.2s ease;
   }
   nav a:hover, nav a:focus { color: #d6d2c8; }
+
+  /* ---- day theme (7 AM - 7 PM Pacific) ---- */
+  html[data-theme="light"] body { background: #fafafa; color: #1f1e1c; }
+  html[data-theme="light"] p.tagline { color: #55524c; }
+  html[data-theme="light"] nav a { color: #5a574f; }
+  html[data-theme="light"] nav a:hover, html[data-theme="light"] nav a:focus { color: #1f1e1c; }
+  html[data-theme="light"] .scene { background: #fafafa; }
 
   html, body { height: auto; }
   body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
@@ -97,6 +124,26 @@
   const DIM    = [108, 108, 108];
   const FAINT  = [70, 70, 70];
   const GOLD   = [196, 164, 92];
+
+  // day theme: map each dark-theme glyph color to a dark ink on the light background
+  const LIGHT_MAP = [
+    [ORANGE, [200, 66, 32]],
+    [WHITE,  [38, 38, 38]],
+    [[184, 184, 184], [52, 52, 52]],
+    [GRAY,   [62, 62, 62]],
+    [DIM,    [92, 92, 92]],
+    [FAINT,  [160, 160, 160]],
+    [[176, 73, 49], [150, 58, 36]],
+  ];
+  function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  function ink(col) {
+    if (!isLight()) return col;
+    for (let i = 0; i < LIGHT_MAP.length; i++) {
+      const k = LIGHT_MAP[i][0];
+      if (k[0] === col[0] && k[1] === col[1] && k[2] === col[2]) return LIGHT_MAP[i][1];
+    }
+    return col;
+  }
 
   let W = 0, H = 0, cw = 5, ch = 9, fs = 8, cols = 0, rows = 0, dpr = 1, mobile = false, groundRows = 5;
   let stars = [];
@@ -385,7 +432,9 @@
     const roofRow = 2; // row of the roof slab within the DC sprite (cooling units sit above it)
 
     // stars
+    const light = isLight();
     for (const s of stars) {
+      if (light) continue; // no stars in the daytime sky
       const tw = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph);
       const a = 0.2 + 0.75 * tw;
       put(s.x, s.y, s.big ? (tw > 0.6 ? '*' : '+') : '.', s.big ? WHITE : GRAY, s.big ? a : a * 0.65, 0);
@@ -485,7 +534,7 @@
     }
 
     // paint
-    ctx.fillStyle = '#0a0a0a';
+    ctx.fillStyle = isLight() ? '#fafafa' : '#0a0a0a';
     ctx.fillRect(0, 0, W, H);
     const tick = Math.floor(t * 5);
     const xoff = (W - cols * cw) / 2;
@@ -498,8 +547,14 @@
         if (f < 0.05) a *= 0.5;
         else if (f > 0.97) a = Math.min(1, a * 1.3);
       }
-      ctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a.toFixed(3) + ')';
+      const ic = ink(col);
+      // dark ink on white needs more opacity than light ink on black to read at the same strength
+      if (light) a = Math.min(1, Math.pow(a, 0.45) * 1.15);
+      ctx.fillStyle = 'rgba(' + ic[0] + ',' + ic[1] + ',' + ic[2] + ',' + a.toFixed(3) + ')';
       ctx.fillText(c, xoff + x * cw, y * ch + 1);
+      if (light) { // slightly heavier strokes so dark ink reads on the light background
+        ctx.fillText(c, xoff + x * cw + 0.45, y * ch + 1);
+      }
     }
   }
 
@@ -516,6 +571,14 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { running = false; cancelAnimationFrame(raf); } else startAnim(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   layout(); startAnim();
+  function applyTheme() {
+    const next = window.__siteTheme.compute();
+    if (next === document.documentElement.getAttribute('data-theme')) return;
+    document.documentElement.setAttribute('data-theme', next);
+    draw(reduceMotion.matches ? 3.6 : (performance.now() - start) / 1000, reduceMotion.matches);
+  }
+  setInterval(applyTheme, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTheme(); });
   window.__glyph = { setTime: (tt) => { running = false; cancelAnimationFrame(raf); draw(tt, false); }, resume: startAnim };
 })();
 </script>
