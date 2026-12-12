@@ -11,7 +11,7 @@
 <style>
   html, body { height: 100%; margin: 0; }
   body {
-    background: #141414;
+    background: #0a0a0a;
     color: #d6d2c8;
     font-family: "Spectral", Georgia, "Times New Roman", serif;
     display: flex;
@@ -24,7 +24,7 @@
     font-weight: 400;
     font-size: 1.45rem;
     letter-spacing: 0.02em;
-    margin: 0 0 0.7rem;
+    margin: 0 0 0.15rem;
   }
   p.tagline {
     color: #8f8b83;
@@ -35,7 +35,7 @@
     white-space: nowrap;
     margin: 0 auto 1.8rem;
   }
-  nav { display: flex; gap: 1.75rem; justify-content: center; flex-wrap: wrap; }
+  nav { margin-top: 0; display: flex; gap: 1.75rem; justify-content: center; flex-wrap: wrap; }
   nav a {
     color: #7a7770;
     text-decoration: none;
@@ -45,18 +45,405 @@
     transition: color 0.2s ease;
   }
   nav a:hover, nav a:focus { color: #d6d2c8; }
+
+  html, body { height: auto; }
+  body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  main { width: 100%; flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px 20px; box-sizing: border-box; }
+
+  /* ---- glyph scene band ---- */
+  .scene { width: 100%; margin-top: auto; padding-bottom: 40px; background: #0a0a0a; }
+  .scene canvas { display: block; width: 100%; height: auto; }
+  p.caption.tagline { text-align: center; margin: 16px auto 0; padding: 0 12px; box-sizing: border-box; font-size: clamp(0.72rem, 2.2vw, 1.05rem); }
+  @media (max-width: 600px) {
+    main { padding: 48px 24px 28px; }
+    p.caption.tagline { margin-top: 18px; font-size: clamp(0.7rem, 3.05vw, 0.95rem); }
+    .scene { padding-bottom: 44px; }
+  }
+  br.m { display: none; }
+  @media (max-width: 600px) {
+    main p.tagline { font-size: 11.5px; white-space: nowrap; align-self: stretch; width: auto; margin: 0 -24px 1.8rem; text-align: center; }
+  }
+  @media (max-width: 379px) {
+    main p.tagline { font-size: 11px; }
+  }
+  @media (max-width: 359px) {
+    main p.tagline { white-space: normal; }
+    main p.tagline br.m { display: inline; }
+  }
 </style>
 </head>
 <body>
   <main>
     <h1>Alistair Ateshian</h1>
-    <p class="tagline">Interested in parallel orchestration of general-purpose robots.</p>
     <nav>
       <a href="https://github.com/ajateshian" target="_blank" rel="noopener">GitHub</a>
       <a href="https://x.com/ajateshian" target="_blank" rel="noopener">X</a>
       <a href="https://www.linkedin.com/in/alistairateshian/" target="_blank" rel="noopener">LinkedIn</a>
       <a href="mailto:alistairjateshian@gmail.com">Email</a>
     </nav>
+    <p class="tagline">Parallel orchestration of<br class="m"> general-purpose robots from the cloud and space.</p>
   </main>
+
+<section class="scene" aria-label="An orbital data-center satellite and a ground data center coordinating a row of humanoid robots">
+  <canvas id="glyph" role="img" aria-label="Glyph art: a satellite data center in orbit beams signals down to a row of humanoid robots, which a ground data center also links to"></canvas>
+</section>
+
+<script>
+(function () {
+  const canvas = document.getElementById('glyph');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // palette sampled from the reference
+  const ORANGE = [240, 98, 64];
+  const WHITE  = [232, 232, 232];
+  const GRAY   = [160, 160, 160];
+  const DIM    = [108, 108, 108];
+  const FAINT  = [70, 70, 70];
+  const GOLD   = [196, 164, 92];
+
+  let W = 0, H = 0, cw = 5, ch = 9, fs = 8, cols = 0, rows = 0, dpr = 1, mobile = false;
+  let stars = [];
+  const FONT = '"DM Mono", "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, monospace';
+
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function hash(x, y, k) { let h = (Math.round(x) * 374761393 + Math.round(y) * 668265263 + k * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+
+  function layout() {
+    W = canvas.clientWidth || window.innerWidth;
+    mobile = W < 640;
+    fs = mobile ? 7 : 9;
+    cw = fs * 0.6; ch = fs * 1.12;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cols = Math.floor(W / cw);
+    rows = mobile ? 60 : 49;
+    H = Math.round(rows * ch);
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = fs + 'px ' + FONT;
+    ctx.textBaseline = 'top';
+
+    const r = rng(11);
+    stars = [];
+    const n = Math.round(cols * (mobile ? 0.2 : 0.22));
+    const horizon = groundY();
+    for (let i = 0; i < n; i++) {
+      stars.push({ x: Math.floor(r() * cols), y: Math.floor(r() * (horizon - 9)),
+        ph: r() * 6.28, sp: 0.35 + r() * 0.8, big: r() < 0.16 });
+    }
+  }
+  function groundY() { return mobile ? 54 : 44; }
+
+  let G;
+  function clear() { G = new Array(cols * rows).fill(null); }
+  function put(x, y, c, col, a, layer) {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= cols || y >= rows || c === ' ') return;
+    const i = y * cols + x, prev = G[i];
+    if (prev && prev[4] > (layer || 0)) return;
+    G[i] = [c, col, a == null ? 1 : a, 0, layer || 0];
+  }
+  function sprite(x, y, lines, col, a, map, layer) {
+    for (let j = 0; j < lines.length; j++) for (let i = 0; i < lines[j].length; i++) {
+      const c = lines[j][i];
+      if (c === ' ') continue;
+      if (c === '\u00b7') { // '\u00b7' marks an opaque blank (clears what's behind)
+        const xx = Math.round(x + i), yy = Math.round(y + j);
+        if (xx >= 0 && yy >= 0 && xx < cols && yy < rows) G[yy * cols + xx] = [' ', WHITE, 0, 0, 9];
+        continue;
+      }
+      const m = map && map(c, i, j);
+      if (m) put(x + i, y + j, m[0], m[1], m[2], layer); else put(x + i, y + j, c, col, a, layer);
+    }
+  }
+  const B = '\u00b7';
+
+  // ---------- sprites: mobile (compact) ----------
+  const SAT_S = [
+    ".-------.  .---------.  .-------.",
+    "|+|+|+|+|==|#=" + B + "#" + B + "=#|==|+|+|+|+|",
+    "|+|+|+|+|==|#=" + B + "#" + B + "=#|==|+|+|+|+|",
+    "'-------'  '---------'  '-------'",
+  ];
+  const CLOUD_S = [
+    "     .--'''''''--.     ",
+    "  .-'  .  '  .    '-.  ",
+    ".'  '   .   '   .    '.",
+    "(  .  '   .   '   .   )",
+    " '.  '   .   '   .  .' ",
+    "   '---------------'   ",
+  ];
+  const DC_S = [
+    "  .--------------.  ",
+    " /_______________/| ",
+    "|===============|/| ",
+    "| |#| |#| |#| |.|/| ",
+    "| |#| |#| |#| |.| | ",
+    "|===============|/| ",
+    "| |#| |#| |#| |.|/| ",
+    "| |#| |#| |#| |.| | ",
+    "|===============|/' ",
+    "| |#| |#| |#| |.|/  ",
+    "| |#| |#| |#| |.|/  ",
+    "|===============|'  ",
+    "|_______[]______|   ",
+  ];
+  function robotS(pose) {
+    return pose ? [
+      " .-. ",
+      " |" + B + "| ",
+      " '-' ",
+      "/|#|\\",
+      B + "|" + B + "|" + B,
+      B + "/.\\" + B,
+    ] : [
+      " .-. ",
+      " |" + B + "| ",
+      " '-' ",
+      "\\|#|/",
+      B + "|" + B + "|" + B,
+      B + "/.\\" + B,
+    ];
+  }
+
+  // ---------- sprites: desktop (larger) ----------
+  const SAT_L = [
+    " .----------.    .--------------.    .----------. ",
+    " |+.+.+.+.+.|====|#==#==#==#==#=|====|+.+.+.+.+.| ",
+    " |+.+.+.+.+.|====|#==#==#==#==#=|====|+.+.+.+.+.| ",
+    " |+.+.+.+.+.|====|#==#==#==#==#=|====|+.+.+.+.+.| ",
+    " '----------'    '--------------'    '----------' ",
+  ];
+  const CLOUD_L = [
+    "        ..---''''''''''---..        ",
+    "    .--'   .    '    .      '--.    ",
+    "  .'    '    .    '     .   '   '.  ",
+    " /   .    '    .    '     .    '  \\ ",
+    "(  '   .    '    .    '     .   '  )",
+    " '.    '   .    '    .    '     . ' ",
+    "   '----------------------------'   ",
+  ];
+  const DC_L = [
+    "    .----------------------.    ",
+    "   /______________________/|    ",
+    "  |======================| |    ",
+    "  | |#.#| |#.#| |#.#| |#.| |    ",
+    "  | |#.#| |#.#| |#.#| |#.|/|    ",
+    "  |======================| |    ",
+    "  | |#.#| |#.#| |#.#| |#.| |    ",
+    "  | |#.#| |#.#| |#.#| |#.|/|    ",
+    "  |======================| |    ",
+    "  | |#.#| |#.#| |#.#| |#.| |    ",
+    "  | |#.#| |#.#| |#.#| |#.|/     ",
+    "  |======================|/     ",
+    "  |_________[]___________|      ",
+  ];
+  function robotL(pose) {
+    return pose ? [
+      "  .--.  ",
+      "  |" + B + B + "|  ",
+      "  '--'  ",
+      " __||__ ",
+      "/.|" + B + B + "|.\\",
+      B + " |" + B + B + "| " + B,
+      B + " |--| " + B,
+      B + " /" + B + B + "\\ " + B,
+      B + " |  | " + B,
+      B + "_|  |_ " + B.replace(' ', B),
+    ] : [
+      "  .--.  ",
+      "  |" + B + B + "|  ",
+      "  '--'  ",
+      " __||__ ",
+      "| |" + B + B + "| |",
+      "| |" + B + B + "| |",
+      B + " |--| " + B,
+      B + " /" + B + B + "\\ " + B,
+      B + " |  | " + B,
+      B + "_|  |_ " + B.replace(' ', B),
+    ];
+  }
+
+  // ---------- beams ----------
+  function beam(x0, y0, x1, y1, t, speed, opt) {
+    opt = opt || {};
+    x0 = Math.round(x0); x1 = Math.round(x1); y0 = Math.round(y0); y1 = Math.round(y1);
+    const horiz = y0 === y1;
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    if (n < 1 && !(x0 === x1 && y0 === y1)) return;
+    const sx = Math.sign(x1 - x0), sy = Math.sign(y1 - y0);
+    for (let k = 0; k <= n; k++) {
+      const x = x0 + sx * k, y = y0 + sy * k;
+      const dist = horiz ? k : k * 1.9; // rows are taller than columns are wide
+      const ph = ((dist / 11) - t * speed + (opt.phase || 0)) % 1;
+      const p = ph < 0 ? ph + 1 : ph;
+      const packet = Math.exp(-Math.pow((p - 0.5) / 0.13, 2));
+      let c;
+      if (horiz) c = packet > 0.5 ? '=' : '-';
+      else c = packet > 0.5 ? '|' : ':';
+      const a = 0.5 + 0.5 * packet;
+      put(x, y, c, ORANGE, a, 1);
+    }
+  }
+
+  function draw(t, still) {
+    clear();
+    const gy = groundY();
+    const S = mobile ? {
+      sat: SAT_S, cloud: CLOUD_S, dc: DC_S, robot: robotS, rw: 5, rh: 6,
+    } : {
+      sat: SAT_L, cloud: CLOUD_L, dc: DC_L, robot: robotL, rw: 8, rh: 10,
+    };
+    const satW = S.sat[0].length, satH = S.sat.length;
+    const cloudW = S.cloud[0].length, cloudH = S.cloud.length;
+    const dcW = S.dc[0].length, dcH = S.dc.length;
+
+    // stars
+    for (const s of stars) {
+      const tw = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph);
+      const a = 0.2 + 0.75 * tw;
+      put(s.x, s.y, s.big ? (tw > 0.6 ? '*' : '+') : '.', s.big ? WHITE : GRAY, s.big ? a : a * 0.65, 0);
+    }
+
+    // anchors
+    const satY = 0;
+    const drift = Math.sin(t * 0.07) * (mobile ? cols * 0.07 : cols * 0.09);
+    const satCx = Math.round(cols * 0.5 + drift);
+    const satX = satCx - Math.floor(satW / 2);
+
+    const cloudY = mobile ? 11 : 10;
+    const cloudCx = Math.round(cols * (mobile ? 0.52 : 0.5) - Math.sin(t * 0.045 + 1.3) * (mobile ? 2 : 5));
+    const cloudX = cloudCx - Math.floor(cloudW / 2);
+
+    const dcX = mobile ? 1 : Math.round(cols * 0.07);
+    const dcY = gy - dcH;
+
+    const nR = mobile ? 5 : 10;
+    const spacing = mobile ? 8 : 12;
+    const rowCx = mobile ? Math.round(dcX + dcW + (cols - dcX - dcW) / 2) : Math.round(cols * 0.60);
+    const firstR = Math.round(rowCx - ((nR - 1) * spacing + S.rw) / 2);
+    const robotTop = gy - S.rh;
+    const cyc = (t % 7) / 7;
+    const pose = (cyc > 0.45 && cyc < 0.85) ? 1 : 0;
+
+    // ground / earth edge + terrain texture
+    for (let x = 0; x < cols; x++) {
+      const fade = Math.min(1, Math.min(x, cols - 1 - x) / (cols * 0.08));
+      put(x, gy, (x % 4 === 0) ? '-' : '.', GRAY, 0.5 * fade, 0);
+      for (let y = gy + 1; y < rows; y++) {
+        const h = hash(x, y, 11);
+        const d = (y - gy) / (rows - gy);
+        if (h < 0.55 - d * 0.2) {
+          let g = ':';
+          if (h < 0.1) g = '='; else if (h < 0.22) g = '-'; else if (h < 0.36) g = '.';
+          const warm = hash(x, y, 12) < 0.1;
+          const glint = hash(x, y, 13 + Math.floor(t * 1.5)) > 0.96;
+          put(x, y, g, warm ? ORANGE : (glint ? WHITE : (h < 0.36 ? DIM : GRAY)), (glint ? 0.8 : 0.62 - d * 0.3) * fade, 0);
+        }
+      }
+    }
+
+    // ---- signal streams ----
+    // satellite -> cloud
+    // cloud -> robot row: trunk down from the cloud to a bus above the robots, a drop onto each robot
+    const centers = [];
+    for (let i = 0; i < nR; i++) centers.push(firstR + i * spacing + Math.floor(S.rw / 2));
+    const busY = robotTop - (mobile ? 5 : 7);
+    const dcCx = dcX + Math.round(dcW * 0.55);
+    const lo = Math.min(cloudCx, centers[0], dcCx), hi = Math.max(cloudCx, centers[nR - 1]);
+    // cloud -> robots
+    // satellite -> bus above the robots: straight down from the satellite
+    beam(satCx, satY + satH, satCx, busY, t, 0.42, { phase: 0 });
+    beam(Math.min(satCx, centers[0]), busY, Math.max(satCx, centers[nR - 1]), busY, t, 0.5, { phase: 0.2 });
+    for (let i = 0; i < nR; i++) beam(centers[i], busY + 1, centers[i], robotTop - 1, t, 0.6, { phase: 0.3 + 0.1 * i });
+
+    // ---- objects ----
+
+    sprite(satX, satY, S.sat, GRAY, 0.95, (c) => {
+      if (c === '+') return ['+', GRAY, 0.8];
+      if (c === '#') return ['#', WHITE, 0.95];
+      if (c === '=') return ['=', DIM, 0.9];
+      return null;
+    }, 3);
+    // blinking compute lights inside the satellite core
+    const coreStart = mobile ? satX + 13 : satX + 19;
+    const coreStep = mobile ? 2 : 3;
+    for (let k = 0; k < (mobile ? 3 : 5); k++) for (let j = 1; j < satH - 1; j++) {
+      const on = hash(k * 7 + j, Math.floor(t * 2.2), 21) > 0.5;
+      put(coreStart + k * coreStep, satY + j, on ? '#' : '=', on ? ORANGE : DIM, on ? 0.95 : 0.6, 4);
+    }
+
+    sprite(dcX, dcY, S.dc, GRAY, 0.9, (c, i, j) => {
+      if (c === '#') {
+        const on = hash(i * 3 + j, Math.floor(t * 2.6), 31) > 0.42;
+        return [on ? '#' : '=', on ? ORANGE : DIM, on ? 0.95 : 0.6];
+      }
+      if (c === '=') return ['=', DIM, 0.85];
+      if (c === '_') return ['_', DIM, 0.85];
+      if (c === '.') return ['.', DIM, 0.7];
+      return null;
+    }, 3);
+
+    const rb = S.robot(pose);
+    for (let i = 0; i < nR; i++) {
+      const rx = firstR + i * spacing;
+      sprite(rx, robotTop, rb, [184, 184, 184], 1, (c, ii, jj) => {
+        if (c === '#') {
+          // chest light pulses in sync across the row
+          const on = ((t % 7) / 7) > 0.4 && ((t % 7) / 7) < 0.9;
+          return [on ? '#' : '*', on ? ORANGE : [176, 73, 49], 0.95];
+        }
+        if (jj === 1 && (c === B)) return null;
+        return null;
+      }, 3);
+      // eyes
+      const eyeY = robotTop + 1;
+      if (mobile) { put(rx + 1, eyeY, '.', WHITE, 0.9, 4); put(rx + 3, eyeY, '.', WHITE, 0.9, 4); }
+      else { put(rx + 3, eyeY, '.', WHITE, 0.9, 4); put(rx + 4, eyeY, '.', WHITE, 0.9, 4); }
+    }
+
+    // data center -> robot row: a ground-level stream from the data center's side into the first robot
+    {
+      const linkY = gy - 3;
+      const dcRight = dcX + dcW - (mobile ? 2 : 4);
+      beam(dcRight + 1, linkY, firstR - 2, linkY, t, 0.5, { phase: 0.5 });
+    }
+
+    // paint
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, W, H);
+    const tick = Math.floor(t * 5);
+    const xoff = (W - cols * cw) / 2;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const cell = G[y * cols + x]; if (!cell) continue;
+      let [c, col, a] = cell;
+      if (c === ' ') continue;
+      if (!still) {
+        const f = hash(x, y, tick);
+        if (f < 0.05) a *= 0.5;
+        else if (f > 0.97) a = Math.min(1, a * 1.3);
+      }
+      ctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + a.toFixed(3) + ')';
+      ctx.fillText(c, xoff + x * cw, y * ch + 1);
+    }
+  }
+
+  let start = performance.now(), raf = 0, running = false;
+  function loop(now) { draw((now - start) / 1000, false); if (running) raf = requestAnimationFrame(loop); }
+  function startAnim() {
+    cancelAnimationFrame(raf);
+    if (reduceMotion.matches) { running = false; draw(3.6, true); }
+    else { running = true; raf = requestAnimationFrame(loop); }
+  }
+  function relayout() { layout(); if (!running) draw(3.6, reduceMotion.matches); }
+  window.addEventListener('resize', relayout);
+  reduceMotion.addEventListener('change', startAnim);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { running = false; cancelAnimationFrame(raf); } else startAnim(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  layout(); startAnim();
+  window.__glyph = { setTime: (tt) => { running = false; cancelAnimationFrame(raf); draw(tt, false); }, resume: startAnim };
+})();
+</script>
 </body>
 </html>
