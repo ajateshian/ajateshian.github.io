@@ -11,11 +11,11 @@
       try {
         var params = new URLSearchParams(window.location.search);
         var queryStyle = params.get("style");
-        var hashMatch = window.location.hash.match(/style=([1-5])/);
+        var hashMatch = window.location.hash.match(/style=([1-6])/);
         var stored = null;
         try { stored = window.localStorage.getItem("state-of-ai-preview-style"); } catch (e) {}
         var style = queryStyle || (hashMatch && hashMatch[1]) || stored || "1";
-        if (style !== "1" && style !== "2" && style !== "3" && style !== "4" && style !== "5") style = "1";
+        if (style !== "1" && style !== "2" && style !== "3" && style !== "4" && style !== "5" && style !== "6") style = "1";
         document.documentElement.dataset.style = style;
       } catch (e) {
         document.documentElement.dataset.style = "1";
@@ -24,11 +24,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Spectral:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/state-of-ai-preview/assets/index-DxJ15c3c.js"></script>
-    <link rel="stylesheet" crossorigin href="/state-of-ai-preview/assets/index-c-nAV-hU.css">
+    <script type="module" crossorigin src="/state-of-ai-preview/assets/index-CykhkAw8.js"></script>
+    <link rel="stylesheet" crossorigin href="/state-of-ai-preview/assets/index-B9wPJJXl.css">
   </head>
   <body>
     <div id="root"></div>
