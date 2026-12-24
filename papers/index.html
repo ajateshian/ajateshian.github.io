@@ -3,33 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>
-  // Theme: light from 7:00 AM to 7:00 PM Pacific time (America/Los_Angeles), dark otherwise.
-  // ?theme=light or ?theme=dark forces a theme (preview only).
-  (function () {
-    function pacificHour(d) {
-      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d);
-      for (var i = 0; i < parts.length; i++) if (parts[i].type === 'hour') return parseInt(parts[i].value, 10) % 24;
-      return d.getHours();
-    }
-    function compute() {
-      var q = null;
-      try { q = new URLSearchParams(location.search).get('theme'); } catch (e) {}
-      if (q === 'light' || q === 'dark') return q;
-      var h = pacificHour(new Date());
-      return (h >= 7 && h < 19) ? 'light' : 'dark';
-    }
-    window.__siteTheme = { compute: compute, current: compute() };
-    document.documentElement.setAttribute('data-theme', window.__siteTheme.current);
-  })();
-</script>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
 <title>Papers — Alistair Ateshian</title>
 <meta name="description" content="Papers by Alistair Ateshian">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&display=swap" rel="stylesheet">
 <style>
-  html, body { height: auto; margin: 0; }
+  html, body { height: auto; margin: 0; background: #0a0a0a; color-scheme: only dark; }
   body {
     background: #0a0a0a;
     color: #d6d2c8;
@@ -58,10 +40,6 @@
     transition: color 0.2s ease;
   }
   a.home:hover, a.home:focus { color: #d6d2c8; }
-
-  html[data-theme="light"] body { background: #fafafa; color: #1f1e1c; }
-  html[data-theme="light"] a.home { color: #5a574f; }
-  html[data-theme="light"] a.home:hover, html[data-theme="light"] a.home:focus { color: #1f1e1c; }
 </style>
 </head>
 <body>
@@ -69,16 +47,5 @@
     <h1>Papers</h1>
     <a class="home" href="/">Home</a>
   </main>
-<script>
-(function () {
-  function applyTheme() {
-    var next = window.__siteTheme.compute();
-    if (next === document.documentElement.getAttribute('data-theme')) return;
-    document.documentElement.setAttribute('data-theme', next);
-  }
-  setInterval(applyTheme, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) applyTheme(); });
-})();
-</script>
 </body>
 </html>
