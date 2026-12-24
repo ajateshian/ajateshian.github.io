@@ -146,14 +146,22 @@
   function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
   function hash(x, y, k) { let h = (Math.round(x) * 374761393 + Math.round(y) * 668265263 + k * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
+  function pickFontSize() {
+    if (W < 360) return 8;
+    if (W < 640) return 9;
+    // Keep enough columns for a wide desktop scene, while drawing larger glyphs than before.
+    const fsFit = Math.floor(W / (176 * 0.6));
+    if (W < 900) return Math.max(10, Math.min(12, fsFit));
+    return Math.max(11, Math.min(14, fsFit));
+  }
   function layout() {
     W = canvas.clientWidth || window.innerWidth;
     mobile = W < 640;
-    fs = mobile ? 8 : 9;
+    fs = pickFontSize();
     cw = fs * 0.6; ch = fs * 1.12;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cols = Math.floor(W / cw);
-    groundRows = mobile ? 6 : 5;
+    groundRows = mobile ? 7 : 6;
     rows = skyRows + dcHeight() + groundRows;
     H = Math.round(rows * ch);
     canvas.style.height = H + 'px';
@@ -172,12 +180,42 @@
     }
   }
   // rows of sparse starry sky above the data center's cooling units
-  const skyRows = 7;
+  const skyRows = 6;
+
+  function scenePlan() {
+    const large = { robot: robotL, rw: 8, rh: 10, large: true };
+    const small = { robot: robotS, rw: 5, rh: 6, large: false };
+    const marginLDesk = Math.max(3, Math.round(cols * 0.03));
+    const canFit = (nR, rw, kind, minUnits, marginL, marginR, gapDR) => {
+      const room = cols - marginL - dcWidth(minUnits, kind) - gapDR - marginR - rw;
+      return nR <= 1 || Math.floor(room / Math.max(1, nR - 1)) >= rw + 1;
+    };
+    if (!mobile) {
+      for (let nR = 10; nR >= 6; nR--) {
+        if (canFit(nR, large.rw, 'L', 6, marginLDesk, 3, 5)) {
+          return Object.assign({ compact: false, kind: 'L', nR: nR, marginL: marginLDesk, marginR: 3, gapDR: 5, maxUnits: 10, minUnits: 6, spMax: 14 }, large);
+        }
+      }
+    }
+    const marginL = mobile ? 1 : 2;
+    const marginR = mobile ? 1 : 2;
+    const gapDR = mobile ? 2 : 4;
+    const maxUnits = mobile ? 6 : 8;
+    const minUnits = 4;
+    const preferR = mobile ? 5 : 8;
+    let nR = preferR, robots = large;
+    while (nR > 3 && !canFit(nR, large.rw, 'S', minUnits, marginL, marginR, gapDR)) nR--;
+    if (!canFit(nR, large.rw, 'S', minUnits, marginL, marginR, gapDR)) {
+      robots = small;
+      nR = preferR;
+      while (nR > 3 && !canFit(nR, small.rw, 'S', minUnits, marginL, marginR, gapDR)) nR--;
+    }
+    return Object.assign({ compact: true, kind: 'S', nR: nR, marginL: marginL, marginR: marginR, gapDR: gapDR, maxUnits: maxUnits, minUnits: minUnits, spMax: mobile ? 11 : 13 }, robots);
+  }
 
   // height of the data-center sprite for the glyph set this width will use
   function dcHeight() {
-    const compact = mobile || !(Math.floor(W / cw) - 4 - 6 - 4 - 9 * 10 - 8 >= dcWidth(6, 'L'));
-    return compact ? 11 : 17;
+    return scenePlan().kind === 'S' ? 15 : 23;
   }
   function groundY() { return skyRows + dcHeight(); }
 
@@ -348,7 +386,7 @@
       return '|' + ' '.repeat(pad) + inner + ' '.repeat(fw - inner.length - pad) + '|';
     };
     const sep = '|' + '='.repeat(fw) + '|';
-    const floors = desk ? 4 : 3;
+    const floors = desk ? 6 : 5;
     for (let f = 0; f < floors; f++) {
       if (f > 0) rows.push(sep);
       rows.push(band());
@@ -398,26 +436,21 @@
   function draw(t, still) {
     clear();
     const gy = groundY();
-    // pick the glyph set: desktop glyphs when 10 robots + a wide DC fit, otherwise the compact set
-    const fitsDesktop = !mobile && (cols - 4 - 6 - 4 - 9 * 10 - 8) >= dcWidth(6, 'L');
-    const compact = mobile || !fitsDesktop;
-    const kind = compact ? 'S' : 'L';
-    const S = compact ? {
-      robot: robotS, rw: 5, rh: 6,
-    } : {
-      robot: robotL, rw: 8, rh: 10,
-    };
-    const nR = compact ? 5 : 10;
-    const marginL = compact ? 2 : Math.max(4, Math.round(cols * 0.04));
-    const marginR = compact ? 2 : 4;
-    const gapDR = compact ? 3 : 6;
-    const maxUnits = compact ? 6 : 10;
-    const minUnits = compact ? 4 : 6;
+    const plan = scenePlan();
+    const compact = plan.compact;
+    const kind = plan.kind;
+    const S = { robot: plan.robot, rw: plan.rw, rh: plan.rh };
+    const nR = plan.nR;
+    const marginL = plan.marginL;
+    const marginR = plan.marginR;
+    const gapDR = plan.gapDR;
+    const maxUnits = plan.maxUnits;
+    const minUnits = plan.minUnits;
     let units = minUnits, spacing = S.rw + 1;
     for (let u = maxUnits; u >= minUnits; u--) {
-      const spMax = compact ? 8 : 12;
+      const spMax = plan.spMax;
       const room = cols - marginL - dcWidth(u, kind) - gapDR - marginR - S.rw;
-      const sp = Math.floor(room / (nR - 1));
+      const sp = nR > 1 ? Math.floor(room / (nR - 1)) : spMax;
       if (sp >= S.rw + 2) { units = u; spacing = Math.min(spMax, sp); break; }
       if (u === minUnits) { units = u; spacing = Math.max(S.rw + 1, Math.min(spMax, sp)); }
     }
@@ -498,8 +531,8 @@
       }, 3);
       // eyes
       const eyeY = robotTop + 1;
-      if (compact) { put(rx + 1, eyeY, '.', WHITE, 0.9, 4); put(rx + 3, eyeY, '.', WHITE, 0.9, 4); }
-      else { put(rx + 3, eyeY, '.', WHITE, 0.9, 4); put(rx + 4, eyeY, '.', WHITE, 0.9, 4); }
+      if (plan.large) { put(rx + 3, eyeY, '.', WHITE, 0.9, 4); put(rx + 4, eyeY, '.', WHITE, 0.9, 4); }
+      else { put(rx + 1, eyeY, '.', WHITE, 0.9, 4); put(rx + 3, eyeY, '.', WHITE, 0.9, 4); }
     }
 
     // ---- link: roof-level line from the data center over every robot's head, dropping into each head ----
