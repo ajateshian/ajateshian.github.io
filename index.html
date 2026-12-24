@@ -47,6 +47,7 @@
     margin: 0 0 0.15rem;
   }
   nav { margin-top: 0; display: flex; gap: 1.75rem; justify-content: center; flex-wrap: wrap; }
+  nav.secondary-links { margin-top: 0.7rem; }
   nav a {
     color: #7a7770;
     text-decoration: none;
@@ -56,24 +57,11 @@
     transition: color 0.2s ease;
   }
   nav a:hover, nav a:focus { color: #d6d2c8; }
-  a.state-of-ai {
-    display: inline-block;
-    margin-top: 0.7rem;
-    color: #7a7770;
-    text-decoration: none;
-    font-weight: 300;
-    font-size: 0.95rem;
-    letter-spacing: 0.02em;
-    transition: color 0.2s ease;
-  }
-  a.state-of-ai:hover, a.state-of-ai:focus { color: #d6d2c8; }
 
   /* ---- day theme (7 AM - 7 PM Pacific) ---- */
   html[data-theme="light"] body { background: #fafafa; color: #1f1e1c; }
   html[data-theme="light"] nav a { color: #5a574f; }
   html[data-theme="light"] nav a:hover, html[data-theme="light"] nav a:focus { color: #1f1e1c; }
-  html[data-theme="light"] a.state-of-ai { color: #5a574f; }
-  html[data-theme="light"] a.state-of-ai:hover, html[data-theme="light"] a.state-of-ai:focus { color: #1f1e1c; }
   html[data-theme="light"] .scene { background: #fafafa; }
 
   html, body { height: auto; }
@@ -92,13 +80,15 @@
 <body>
   <main>
     <h1>Alistair Ateshian</h1>
-    <nav>
+    <nav class="links">
       <a href="https://x.com/ajateshian" target="_blank" rel="noopener">X</a>
       <a href="https://www.linkedin.com/in/alistairateshian/" target="_blank" rel="noopener">LinkedIn</a>
       <a href="mailto:alistairjateshian@gmail.com">Email</a>
-      <a href="/papers/">Papers</a>
     </nav>
-    <a class="state-of-ai" href="/state-of-ai/">State of AI</a>
+    <nav class="links secondary-links">
+      <a href="/papers/">Papers</a>
+      <a href="/state-of-ai/">State of AI</a>
+    </nav>
   </main>
 
 <section class="scene" aria-label="A large data center coordinating a row of humanoid robots">
