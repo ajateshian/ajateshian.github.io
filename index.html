@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="only dark">
 <meta name="theme-color" content="#0a0a0a">
 <title>Alistair Ateshian</title>
 <meta name="description" content="Alistair Ateshian">
@@ -13,62 +13,181 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { height: 100%; margin: 0; background: #0a0a0a; color-scheme: only dark; }
-  body {
-    background: #0a0a0a;
-    color: #d6d2c8;
-    font-family: "Spectral", Georgia, "Times New Roman", serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    -webkit-font-smoothing: antialiased;
+  @font-face {
+    font-family: "Spectral";
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url("fonts/spectral-0.woff2") format("truetype");
   }
-  main { text-align: center; padding: 0 24px; }
-  h1 {
+  @font-face {
+    font-family: "Spectral";
+    font-style: normal;
     font-weight: 400;
-    font-size: 1.45rem;
-    letter-spacing: 0.02em;
-    margin: 0 0 0.15rem;
+    font-display: swap;
+    src: url("fonts/spectral-1.woff2") format("truetype");
   }
-  nav { margin-top: 0; display: flex; gap: 1.75rem; justify-content: center; flex-wrap: wrap; }
-  nav.secondary-links { margin-top: 0.7rem; }
-  nav a {
-    color: #7a7770;
+  @font-face {
+    font-family: "Spectral";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("fonts/spectral-2.woff2") format("truetype");
+  }
+  @font-face {
+    font-family: "Spectral";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/spectral-3.woff2") format("truetype");
+  }
+
+  :root {
+    --canvas: #0a0a0a;
+    --ink: #d6d2c8;
+    --muted: #7a7770;
+    --body: #a8a49c;
+    --link: #c8c4ba;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--canvas);
+    color-scheme: only dark;
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Spectral", Georgia, "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  main {
+    width: 100%;
+    max-width: 660px;
+    padding: 56px 28px 0;
+  }
+
+  nav.top {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+    margin: 0 0 2.4rem;
+  }
+  nav.top a {
+    color: var(--muted);
     text-decoration: none;
     font-weight: 300;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     letter-spacing: 0.02em;
     transition: color 0.2s ease;
   }
-  nav a:hover, nav a:focus { color: #d6d2c8; }
+  nav.top a:hover, nav.top a:focus { color: var(--ink); }
 
-  html, body { height: auto; }
-  body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-  main { width: 100%; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 24px 24px 0; box-sizing: border-box; }
-
-  /* ---- glyph scene band ---- */
-  .scene { width: 100%; margin-top: 1.15rem; padding-bottom: 24px; background: #0a0a0a; }
+  /* ---- glyph scene band, copied from the homepage ---- */
+  .scene { width: 100%; margin-top: 3.25rem; padding-bottom: 24px; background: #0a0a0a; }
   .scene canvas { display: block; width: 100%; height: auto; }
+
+  h1 {
+    font-weight: 500;
+    font-size: clamp(2.35rem, 4.2vw, 3.15rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0 0 1.35rem;
+  }
+
+  .bio p {
+    margin: 0 0 1.35rem;
+    color: var(--body);
+    font-weight: 300;
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    letter-spacing: 0.005em;
+  }
+  .bio p:last-child { margin-bottom: 0; }
+
+  a.inline-link {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: rgba(200, 196, 186, 0.55);
+  }
+  a.inline-link:hover, a.inline-link:focus { color: var(--ink); }
+
+  .icons {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    margin-top: 2.15rem;
+  }
+  .icons a {
+    color: #b7b3aa;
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    transition: color 0.2s ease;
+  }
+  .icons a:hover, .icons a:focus { color: var(--ink); }
+  .icons svg { width: 22px; height: 22px; display: block; }
+
   @media (max-width: 600px) {
-    main { padding: 24px 24px 0; }
-    .scene { padding-bottom: 20px; }
+    body { align-items: stretch; }
+    main { padding: 28px 20px 0; }
+    nav.top { gap: 1.25rem; margin-bottom: 1.35rem; }
+    nav.top a { font-size: 0.86rem; }
+    .scene { margin-top: 2.25rem; padding-bottom: 20px; }
+    h1 { font-size: 2.05rem; margin-bottom: 0.8rem; }
+    .bio p { font-size: 0.95rem; line-height: 1.46; margin-bottom: 0.78rem; }
+    .icons { margin-top: 1.1rem; gap: 1.2rem; }
   }
 </style>
 </head>
 <body>
   <main>
-    <h1>Alistair Ateshian</h1>
-    <nav class="links">
-      <a href="https://x.com/ajateshian" target="_blank" rel="noopener">X</a>
-      <a href="https://www.linkedin.com/in/alistairateshian/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="mailto:alistairjateshian@gmail.com">Email</a>
-    </nav>
-    <nav class="links secondary-links">
-      <a href="/about/">About</a>
+    <nav class="top" aria-label="Site">
       <a href="/research/">Research</a>
       <a href="/state-of-markets/">State of Markets</a>
+    </nav>
+    <h1>Alistair Ateshian</h1>
+    <div class="bio">
+      <p>I'm a master's student at <a class="inline-link" href="https://www.georgetown.edu/" target="_blank" rel="noopener">Georgetown</a> studying finance and researching humanoid robots. Simultaneously, I work at <a class="inline-link" href="https://www.digitalocean.com/" target="_blank" rel="noopener">DigitalOcean</a> and stay current with the <a class="inline-link" href="/state-of-markets/">AI buildout</a>. I previously worked in venture capital.</p>
+      <p>On the humanoid side, I’m interested in the computational infrastructure required to deploy and manage swarms of robots at scale. I recently co-authored a paper accepted at the IEEE Humanoids 2026 workshop exploring these topics.</p>
+      <p>I split my time between San Francisco and the nation's capital. You can find my research <a class="inline-link" href="/research/">here</a>, and I'm always happy to discuss research or potential partnerships over <a class="inline-link" href="mailto:alistairjateshian@gmail.com">email</a>.</p>
+    </div>
+    <nav class="icons" aria-label="Contact">
+      <a href="mailto:alistairjateshian@gmail.com" aria-label="Email">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.25" y="5.5" width="17.5" height="13" rx="1.6"/>
+          <path d="M4.2 7.1 12 12.6 19.8 7.1"/>
+        </svg>
+      </a>
+      <a href="https://x.com/ajateshian" target="_blank" rel="noopener" aria-label="X">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 4.6 19 19.4"/>
+          <path d="M19 4.6 5 19.4"/>
+        </svg>
+      </a>
+      <a href="https://www.linkedin.com/in/alistairateshian/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.4"/>
+          <path d="M8.1 10.6v6.1"/>
+          <circle cx="8.1" cy="7.7" r="0.85" fill="currentColor" stroke="none"/>
+          <path d="M11.5 16.7v-6.1"/>
+          <path d="M11.5 13.1c0-1.6 1-2.6 2.4-2.6 1.5 0 2.4 1 2.4 2.7v3.5"/>
+        </svg>
+      </a>
     </nav>
   </main>
 
@@ -149,6 +268,10 @@
           return Object.assign({ compact: false, kind: 'L', nR: nR, marginL: marginLDesk, marginR: 3, gapDR: 5, maxUnits: 10, minUnits: 6, spMax: 14 }, large);
         }
       }
+    }
+    if (mobile) {
+      // About draft: 3 robots on narrow screens, with the freed width given to a larger data center.
+      return Object.assign({ compact: false, kind: 'L', nR: 3, marginL: 1, marginR: 1, gapDR: 2, maxUnits: 8, minUnits: 4, spMax: 12 }, large);
     }
     const marginL = mobile ? 1 : 2;
     const marginR = mobile ? 1 : 2;
