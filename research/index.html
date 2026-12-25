@@ -3,53 +3,497 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="only dark">
 <meta name="theme-color" content="#0a0a0a">
-<title>Research — Alistair Ateshian</title>
-<meta name="description" content="Research by Alistair Ateshian">
+<title>Research · Alistair Ateshian</title>
+<meta name="description" content="Research by Alistair Ateshian: papers and experiments on the computational infrastructure for deploying and managing swarms of humanoid robots.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { height: auto; margin: 0; background: #0a0a0a; color-scheme: only dark; }
+  :root {
+    --canvas: #0a0a0a;
+    --surface: #10100f;
+    --rule: #242320;
+    --rule-strong: #383631;
+    --ink: #d6d2c8;
+    --body: #a8a49c;
+    --muted: #7a7770;
+    --link: #c8c4ba;
+    --signal: #f06240;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--canvas);
+    color-scheme: only dark;
+  }
   body {
-    background: #0a0a0a;
-    color: #d6d2c8;
-    font-family: "Spectral", Georgia, "Times New Roman", serif;
     min-height: 100vh;
     min-height: 100svh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Spectral", Georgia, "Times New Roman", serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    -webkit-font-smoothing: antialiased;
   }
-  main { text-align: center; padding: 24px; }
-  h1 {
-    font-weight: 400;
-    font-size: 1.45rem;
-    letter-spacing: 0.02em;
-    margin: 0 0 0.85rem;
+  ::selection { background: rgba(240, 98, 64, 0.28); color: #f1ede4; }
+
+  main {
+    width: 100%;
+    max-width: 700px;
+    padding: 56px 28px 0;
   }
-  a.home {
-    color: #7a7770;
+
+  /* ---------- top nav, matching the homepage ---------- */
+  nav.top {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+    margin: 0 0 2.4rem;
+  }
+  nav.top a {
+    color: var(--muted);
     text-decoration: none;
     font-weight: 300;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     letter-spacing: 0.02em;
     transition: color 0.2s ease;
   }
-  a.home:hover, a.home:focus { color: #d6d2c8; }
+  nav.top a:hover, nav.top a:focus-visible { color: var(--ink); }
+  nav.top a[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  h1 {
+    font-weight: 500;
+    font-size: clamp(2.35rem, 4.2vw, 3.15rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0 0 1.35rem;
+  }
+
+  .intro p {
+    margin: 0;
+    color: var(--body);
+    font-weight: 300;
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    letter-spacing: 0.005em;
+    text-wrap: pretty;
+  }
+
+  a.inline-link {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: rgba(200, 196, 186, 0.55);
+  }
+  a.inline-link:hover, a.inline-link:focus-visible { color: var(--ink); }
+
+  :focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* ---------- section headers ---------- */
+  .section { margin-top: 3.4rem; }
+  .label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin: 0 0 0.35rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--rule-strong);
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .label .count {
+    letter-spacing: 0.04em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .section-note {
+    margin: 0.85rem 0 0;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* ---------- entries ---------- */
+  .entry {
+    padding: 1.9rem 0 2.1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .label + .entry,
+  .section-note + .entry { border-top: 0; padding-top: 1.35rem; }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 10px 2px;
+    border: 1px solid rgba(240, 98, 64, 0.55);
+    border-radius: 999px;
+    color: var(--signal);
+    font-weight: 400;
+    font-size: 0.76rem;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .badge--example {
+    border-color: var(--rule-strong);
+    border-style: dashed;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+
+  .title {
+    margin: 0.8rem 0 0;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 1.3rem;
+    letter-spacing: -0.008em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .authors {
+    margin: 0.45rem 0 0;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .authors .me, .meta .me { color: var(--ink); font-weight: 500; }
+  .venue {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.84rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  figure.fig { margin: 1.25rem 0 0; }
+  .fig-frame {
+    padding: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #f3f1ec;
+  }
+  .fig-frame a { display: block; cursor: zoom-in; border-radius: 3px; }
+  .fig img { display: block; width: 100%; height: auto; }
+  .fig figcaption {
+    margin-top: 0.55rem;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .summary {
+    margin: 1.1rem 0 0;
+    color: var(--body);
+    font-weight: 300;
+    font-size: 0.98rem;
+    line-height: 1.66;
+    text-wrap: pretty;
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.86rem;
+  }
+  .stats b {
+    margin-right: 0.3em;
+    color: var(--ink);
+    font-weight: 500;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .stats--placeholder b { color: var(--muted); font-weight: 400; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.4rem;
+    margin-top: 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 300;
+  }
+  .actions a, .toggle, .copy {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-weight: 300;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(200, 196, 186, 0.45);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+  .actions a:hover, .toggle:hover, .copy:hover,
+  .toggle[aria-expanded="true"] {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+  .toggle::after {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin: 0 0 2px 7px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s var(--ease);
+  }
+  .toggle[aria-expanded="true"]::after {
+    margin-bottom: -1px;
+    transform: rotate(-135deg);
+  }
+  .slot {
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 0.2em;
+  }
+
+  .panel {
+    margin-top: 1rem;
+    padding: 0.15rem 0 0.15rem 1rem;
+    border-left: 1px solid var(--rule-strong);
+    color: var(--body);
+    font-weight: 300;
+    font-size: 0.92rem;
+    line-height: 1.64;
+  }
+  .panel[hidden] { display: none; }
+  .panel p { margin: 0; text-wrap: pretty; }
+  .panel .panel-label {
+    margin: 0 0 0.4rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .bibtex {
+    margin: 0 0 0.55rem;
+    padding: 0.8rem 0.9rem;
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--body);
+    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .copy { font-size: 0.82rem; }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    margin-top: 2.6rem;
+    padding: 1.2rem 0 2.6rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.8rem;
+  }
+  .foot nav { display: flex; gap: 1.25rem; }
+  .foot a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .foot a:hover, .foot a:focus-visible { color: var(--ink); }
+
+  @media (max-width: 600px) {
+    body { align-items: stretch; }
+    main { padding: 28px 20px 0; }
+    nav.top { gap: 1.25rem; margin-bottom: 1.6rem; }
+    nav.top a { font-size: 0.86rem; }
+    h1 { font-size: 2.05rem; margin-bottom: 0.9rem; }
+    .intro p { font-size: 0.97rem; line-height: 1.56; }
+    .section { margin-top: 2.5rem; }
+    .entry { padding: 1.5rem 0 1.7rem; }
+    .title { font-size: 1.16rem; }
+    .summary { font-size: 0.94rem; line-height: 1.6; }
+    .fig-frame { padding: 8px; }
+    .stats { gap: 0.35rem 1.1rem; }
+    .bibtex { font-size: 0.68rem; }
+    .foot { padding-bottom: 2rem; }
+  }
+
+
+  .intro p + p { margin-top: 1.1rem; }
+
+  /* ---------- experiment media ---------- */
+  .video-frame {
+    margin: 1.25rem 0 0;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-frame video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
   <main>
-    <h1>Research</h1>
-    <a class="home" href="/">Home</a>
+    <nav class="top" aria-label="Site">
+      <a href="/">&larr; Home</a>
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="/state-of-markets/">State of Markets</a>
+    </nav>
+
+    <header class="intro">
+      <h1>Research</h1>
+      <p>I research the computational infrastructure required to deploy and manage swarms of humanoid robots at scale. My papers and experiments are collected here.</p>
+      <p>Papers under double-blind review are listed without PDFs until their reviews are complete. <a class="inline-link" href="mailto:alistairjateshian@gmail.com">Email</a> if you&rsquo;d like a copy.</p>
+    </header>
+
+    <section class="section" aria-labelledby="papers-label">
+      <h2 class="label" id="papers-label"><span>Papers</span><span class="count">1</span></h2>
+
+      <article class="entry" id="walkback">
+        <p class="meta">
+          <span class="badge">Humanoids 2026 workshop</span>
+          <span>2026</span>
+        </p>
+        <h3 class="title">Will It Walk Back? Walkback-Aware Mission Supervision for a Learned Humanoid Walking Policy</h3>
+        <p class="authors">James Burrell, Vinayak Sharma, Nikillan Rajesh, <span class="me">Alistair Ateshian</span></p>
+        <p class="venue">Humanoids at the Edge Workshop, IEEE-RAS Humanoids 2026, Santa Clara</p>
+
+        <figure class="fig">
+          <div class="fig-frame">
+            <a href="/research/figures/walkback-sweep.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="/research/figures/walkback-sweep.png" width="1432" height="530"
+                   alt="Charts of samples returned and robots stranded against usable energy, for hidden extra loads of 0 to 60 watts. Walking at full speed and a fixed-margin walkback rule strand many robots under larger loads; the supervisor strands none.">
+            </a>
+          </div>
+          <figcaption>Samples returned (top) and robots stranded (bottom) as usable energy and the hidden extra load vary. The supervisor (blue) never strands a robot.</figcaption>
+        </figure>
+
+        <p class="summary">
+          A humanoid working far from its charger, at a lunar outpost or a disaster site, has to finish its task and still
+          make it home, the way Apollo crews planned every moonwalk around how far they could walk back. A learned walking
+          policy only follows velocity commands, so we wrap an unmodified Unitree G1 policy in a supervisor that predicts
+          the rest of an out-and-back sample-return trip from the policy&rsquo;s measured speed and power, corrects that
+          prediction from what it sees on the way out, and turns back while the return still fits. Walking flat out
+          stranded 426 of 1,200 robots and an Apollo-style rule stranded 73. The supervisor stranded none and brought home
+          28% more samples than a fixed safety margin tuned in hindsight. On the Moon, where walking costs half the
+          energy, a 20 W surprise stranded 39 of 120 robots without correction and none with it.
+        </p>
+
+        <ul class="stats">
+          <li><b>1,200</b> paired traverses</li>
+          <li><b>0</b> robots stranded</li>
+          <li><b>+28%</b> samples vs. a tuned margin</li>
+        </ul>
+
+        <div class="actions">
+          <a href="/research/papers/burrell-sharma-rajesh-ateshian-2026-will-it-walk-back-poster.pdf" target="_blank" rel="noopener">Poster (PDF)</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" aria-labelledby="experiments-label">
+      <h2 class="label" id="experiments-label"><span>Experiments</span><span class="count">1</span></h2>
+
+      <article class="entry" id="vla-h100">
+        <p class="meta">
+          <span><span class="me">Alistair Ateshian</span>, James Burrell</span>
+          <span>December 2026</span>
+        </p>
+        <h3 class="title">VLA Inference Utilization on a Single H100</h3>
+
+        <div class="video-frame">
+          <video controls playsinline muted loop preload="metadata" poster="/research/vla-h100-poster.jpg" aria-label="Benchmark video: simulated Franka arms driven by VLA policies on one H100">
+            <source src="/research/vla-h100-benchmark.mp4" type="video/mp4">
+          </video>
+        </div>
+
+        <p class="summary">
+          Benchmarked OpenVLA-OFT and NVIDIA GR00T N1.7 on a rented H100 PCIe ($2.49/hr) driving a simulated Franka arm at 20 Hz.
+          One robot per GPU left the card 63&ndash;88% idle (TensorRT was fastest at 27&ndash;30 ms and most idle at 88%), while
+          batching ~20&ndash;26 robots within the 400 ms chunk deadline cut cost ~95% to $0.10&ndash;$0.12/robot-hr.
+        </p>
+
+        <div class="actions">
+          <a href="https://x.com/ajateshian/status/2134077556630733108" target="_blank" rel="noopener">X Post</a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <span>&copy; 2026 Alistair Ateshian</span>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/state-of-markets/">State of Markets</a>
+      </nav>
+    </footer>
   </main>
 </body>
 </html>
