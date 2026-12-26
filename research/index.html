@@ -85,6 +85,10 @@
   nav.top a:hover, nav.top a:focus-visible { color: var(--ink); }
   nav.top a[aria-current="page"] {
     color: var(--ink);
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
   }
 
   h1 {
@@ -409,33 +413,107 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0.01ms !important; }
   }
+
+  /* Keep the original stacked order below the desktop breakpoint. */
+  @media (max-width: 1199px) {
+    .entry--split {
+      display: flex;
+      flex-direction: column;
+    }
+    .entry--split .entry-copy { display: contents; }
+    .entry--split .meta,
+    .entry--split .title,
+    .entry--split .authors,
+    .entry--split .venue { order: 1; }
+    .entry--split .fig,
+    .entry--split .video-frame { order: 2; }
+    .entry--split .summary,
+    .entry--split .stats,
+    .entry--split .actions { order: 3; }
+  }
+
+  /* Wide screens: same container, padding, and column proportions as the homepage. */
+  @media (min-width: 1200px) {
+    body {
+      align-items: stretch;
+      justify-content: center;
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 56px clamp(28px, 3.2vw, 48px) 32px;
+    }
+    .intro-block {
+      max-width: 440px;
+    }
+    nav.top { margin-bottom: 1.85rem; }
+    h1 { font-size: clamp(2.35rem, 3.1vw, 3.05rem); }
+    .section { margin-top: 3.1rem; }
+    .entry--split {
+      display: grid;
+      grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+      column-gap: clamp(1.75rem, 3vw, 3rem);
+      align-items: start;
+    }
+    .entry--split .fig,
+    .entry--split .video-frame {
+      margin-top: 0;
+      min-width: 0;
+    }
+    .entry--split .entry-copy { min-width: 0; }
+  }
 </style>
 </head>
 <body>
   <main>
-    <nav class="top" aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/research/" aria-current="page">Research</a>
-      <a href="/state-of-markets/">State of Markets</a>
-    </nav>
+    <div class="intro-block">
+      <nav class="top" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/research/" aria-current="page">Research</a>
+        <a href="/state-of-markets/">State of Markets</a>
+      </nav>
 
-    <header class="intro">
-      <h1>Research</h1>
-      <p>I research the computational infrastructure required to deploy and manage swarms of humanoid robots at scale. My papers and experiments are collected here.</p>
-      <p>Papers under double-blind review are listed without PDFs until their reviews are complete. <a class="inline-link" href="mailto:alistairjateshian@gmail.com">Email</a> if you&rsquo;d like a copy.</p>
-    </header>
+      <header class="intro">
+        <h1>Research</h1>
+        <p>I research the computational infrastructure required to deploy and manage swarms of humanoid robots at scale. My papers and experiments are collected here.</p>
+        <p>Papers under double-blind review are listed without PDFs until their reviews are complete. <a class="inline-link" href="mailto:alistairjateshian@gmail.com">Email</a> if you&rsquo;d like a copy.</p>
+      </header>
+    </div>
 
     <section class="section" aria-labelledby="papers-label">
       <h2 class="label" id="papers-label"><span>Papers</span><span class="count">1</span></h2>
 
-      <article class="entry" id="walkback">
-        <p class="meta">
-          <span class="badge">Humanoids 2026 workshop</span>
-          <span>2026</span>
-        </p>
-        <h3 class="title">Will It Walk Back? Walkback-Aware Mission Supervision for a Learned Humanoid Walking Policy</h3>
-        <p class="authors">James Burrell, Vinayak Sharma, Nikillan Rajesh, <span class="me">Alistair Ateshian</span></p>
-        <p class="venue">Humanoids at the Edge Workshop, IEEE-RAS Humanoids 2026, Santa Clara</p>
+      <article class="entry entry--split" id="walkback">
+        <div class="entry-copy">
+          <p class="meta">
+            <span class="badge">Humanoids 2026 workshop</span>
+            <span>2026</span>
+          </p>
+          <h3 class="title">Will It Walk Back? Walkback-Aware Mission Supervision for a Learned Humanoid Walking Policy</h3>
+          <p class="authors">James Burrell, Vinayak Sharma, Nikillan Rajesh, <span class="me">Alistair Ateshian</span></p>
+          <p class="venue">Humanoids at the Edge Workshop, IEEE-RAS Humanoids 2026, Santa Clara</p>
+
+          <p class="summary">
+            A humanoid working far from its charger, at a lunar outpost or a disaster site, has to finish its task and still
+            make it home, the way Apollo crews planned every moonwalk around how far they could walk back. A learned walking
+            policy only follows velocity commands, so we wrap an unmodified Unitree G1 policy in a supervisor that predicts
+            the rest of an out-and-back sample-return trip from the policy&rsquo;s measured speed and power, corrects that
+            prediction from what it sees on the way out, and turns back while the return still fits. Walking flat out
+            stranded 426 of 1,200 robots and an Apollo-style rule stranded 73. The supervisor stranded none and brought home
+            28% more samples than a fixed safety margin tuned in hindsight. On the Moon, where walking costs half the
+            energy, a 20 W surprise stranded 39 of 120 robots without correction and none with it.
+          </p>
+
+          <ul class="stats">
+            <li><b>1,200</b> paired traverses</li>
+            <li><b>0</b> robots stranded</li>
+            <li><b>+28%</b> samples vs. a tuned margin</li>
+          </ul>
+
+          <div class="actions">
+            <a href="/research/papers/burrell-sharma-rajesh-ateshian-2026-will-it-walk-back-poster.pdf" target="_blank" rel="noopener">Poster (PDF)</a>
+          </div>
+        </div>
 
         <figure class="fig">
           <div class="fig-frame">
@@ -446,54 +524,35 @@
           </div>
           <figcaption>Samples returned (top) and robots stranded (bottom) as usable energy and the hidden extra load vary. The supervisor (blue) never strands a robot.</figcaption>
         </figure>
-
-        <p class="summary">
-          A humanoid working far from its charger, at a lunar outpost or a disaster site, has to finish its task and still
-          make it home, the way Apollo crews planned every moonwalk around how far they could walk back. A learned walking
-          policy only follows velocity commands, so we wrap an unmodified Unitree G1 policy in a supervisor that predicts
-          the rest of an out-and-back sample-return trip from the policy&rsquo;s measured speed and power, corrects that
-          prediction from what it sees on the way out, and turns back while the return still fits. Walking flat out
-          stranded 426 of 1,200 robots and an Apollo-style rule stranded 73. The supervisor stranded none and brought home
-          28% more samples than a fixed safety margin tuned in hindsight. On the Moon, where walking costs half the
-          energy, a 20 W surprise stranded 39 of 120 robots without correction and none with it.
-        </p>
-
-        <ul class="stats">
-          <li><b>1,200</b> paired traverses</li>
-          <li><b>0</b> robots stranded</li>
-          <li><b>+28%</b> samples vs. a tuned margin</li>
-        </ul>
-
-        <div class="actions">
-          <a href="/research/papers/burrell-sharma-rajesh-ateshian-2026-will-it-walk-back-poster.pdf" target="_blank" rel="noopener">Poster (PDF)</a>
-        </div>
       </article>
     </section>
 
     <section class="section" aria-labelledby="experiments-label">
       <h2 class="label" id="experiments-label"><span>Experiments</span><span class="count">1</span></h2>
 
-      <article class="entry" id="vla-h100">
-        <p class="meta">
-          <span><span class="me">Alistair Ateshian</span>, James Burrell</span>
-          <span>December 2026</span>
-        </p>
-        <h3 class="title">VLA Inference Utilization on a Single H100</h3>
+      <article class="entry entry--split" id="vla-h100">
+        <div class="entry-copy">
+          <p class="meta">
+            <span><span class="me">Alistair Ateshian</span>, James Burrell</span>
+            <span>December 2026</span>
+          </p>
+          <h3 class="title">VLA Inference Utilization on a Single H100</h3>
+
+          <p class="summary">
+            Benchmarked OpenVLA-OFT and NVIDIA GR00T N1.7 on a rented H100 PCIe ($2.49/hr) driving a simulated Franka arm at 20 Hz.
+            One robot per GPU left the card 63&ndash;88% idle (TensorRT was fastest at 27&ndash;30 ms and most idle at 88%), while
+            batching ~20&ndash;26 robots within the 400 ms chunk deadline cut cost ~95% to $0.10&ndash;$0.12/robot-hr.
+          </p>
+
+          <div class="actions">
+            <a href="https://x.com/ajateshian/status/2134077556630733108" target="_blank" rel="noopener">X Post</a>
+          </div>
+        </div>
 
         <div class="video-frame">
           <video controls playsinline muted loop preload="metadata" poster="/research/vla-h100-poster.jpg" aria-label="Benchmark video: simulated Franka arms driven by VLA policies on one H100">
             <source src="/research/vla-h100-benchmark.mp4" type="video/mp4">
           </video>
-        </div>
-
-        <p class="summary">
-          Benchmarked OpenVLA-OFT and NVIDIA GR00T N1.7 on a rented H100 PCIe ($2.49/hr) driving a simulated Franka arm at 20 Hz.
-          One robot per GPU left the card 63&ndash;88% idle (TensorRT was fastest at 27&ndash;30 ms and most idle at 88%), while
-          batching ~20&ndash;26 robots within the 400 ms chunk deadline cut cost ~95% to $0.10&ndash;$0.12/robot-hr.
-        </p>
-
-        <div class="actions">
-          <a href="https://x.com/ajateshian/status/2134077556630733108" target="_blank" rel="noopener">X Post</a>
         </div>
       </article>
     </section>
