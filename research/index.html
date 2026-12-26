@@ -57,13 +57,19 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-x: hidden;
   }
   ::selection { background: rgba(240, 98, 64, 0.28); color: #f1ede4; }
 
-  main {
+  .research {
     width: 100%;
     max-width: 700px;
     padding: 56px 28px 0;
+  }
+
+  main {
+    width: 100%;
+    min-width: 0;
   }
 
   /* ---------- top nav, matching the homepage ---------- */
@@ -80,11 +86,19 @@
     font-weight: 300;
     font-size: 0.92rem;
     letter-spacing: 0.02em;
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
     transition: color 0.2s ease;
   }
   nav.top a:hover, nav.top a:focus-visible { color: var(--ink); }
   nav.top a[aria-current="page"] {
     color: var(--ink);
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
   }
 
   h1 {
@@ -372,7 +386,7 @@
 
   @media (max-width: 600px) {
     body { align-items: stretch; }
-    main { padding: 28px 20px 0; }
+    .research { padding: 28px 20px 0; }
     nav.top { gap: 1.25rem; margin-bottom: 1.6rem; }
     nav.top a { font-size: 0.86rem; }
     h1 { font-size: 2.05rem; margin-bottom: 0.9rem; }
@@ -385,6 +399,65 @@
     .stats { gap: 0.35rem 1.1rem; }
     .bibtex { font-size: 0.68rem; }
     .foot { padding-bottom: 2rem; }
+  }
+
+  /* Wide screens: sticky intro on the left, papers feed on the right. */
+  @media (min-width: 1200px) {
+    body {
+      align-items: stretch;
+      justify-content: center;
+    }
+    .research {
+      display: grid;
+      grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+      align-items: start;
+      align-content: start;
+      column-gap: clamp(1.75rem, 3vw, 3rem);
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 56px clamp(28px, 3.2vw, 48px) 32px;
+    }
+    .intro-col {
+      position: sticky;
+      top: 56px;
+      align-self: start;
+      min-width: 0;
+    }
+    main {
+      min-width: 0;
+      padding-top: 0;
+    }
+    nav.top { margin-bottom: 1.85rem; }
+    h1 { font-size: clamp(2.35rem, 3.1vw, 3.05rem); }
+    .intro p {
+      font-size: 1.0625rem;
+      line-height: 1.68;
+    }
+    main > .section:first-child { margin-top: 0; }
+    .title {
+      font-size: 1.42rem;
+      line-height: 1.28;
+    }
+    .authors { font-size: 0.96rem; }
+    .venue { font-size: 0.88rem; }
+    .entry { padding: 2.05rem 0 2.25rem; }
+    .label + .entry,
+    .section-note + .entry { padding-top: 1.5rem; }
+    figure.fig { margin-top: 1.45rem; }
+    .fig figcaption {
+      margin-top: 0.7rem;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      max-width: 68ch;
+    }
+    .summary {
+      margin-top: 1.25rem;
+      font-size: 1.02rem;
+      line-height: 1.7;
+      max-width: 68ch;
+    }
+    .foot { margin-top: 3rem; }
   }
 
 
@@ -412,19 +485,22 @@
 </style>
 </head>
 <body>
-  <main>
-    <nav class="top" aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/research/" aria-current="page">Research</a>
-      <a href="/state-of-markets/">State of Markets</a>
-    </nav>
+  <div class="research">
+    <div class="intro-col">
+      <nav class="top" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/research/" aria-current="page">Research</a>
+        <a href="/state-of-markets/">State of Markets</a>
+      </nav>
 
-    <header class="intro">
-      <h1>Research</h1>
-      <p>I research the computational infrastructure required to deploy and manage swarms of humanoid robots at scale. My papers and experiments are collected here.</p>
-      <p>Papers under double-blind review are listed without PDFs until their reviews are complete. <a class="inline-link" href="mailto:alistairjateshian@gmail.com">Email</a> if you&rsquo;d like a copy.</p>
-    </header>
+      <header class="intro">
+        <h1>Research</h1>
+        <p>I research the computational infrastructure required to deploy and manage swarms of humanoid robots at scale. My papers and experiments are collected here.</p>
+        <p>Papers under double-blind review are listed without PDFs until their reviews are complete. <a class="inline-link" href="mailto:alistairjateshian@gmail.com">Email</a> if you&rsquo;d like a copy.</p>
+      </header>
+    </div>
 
+    <main>
     <section class="section" aria-labelledby="papers-label">
       <h2 class="label" id="papers-label"><span>Papers</span><span class="count">1</span></h2>
 
@@ -505,7 +581,8 @@
         <a href="/state-of-markets/">State of Markets</a>
       </nav>
     </footer>
-  </main>
+    </main>
+  </div>
 <script data-goatcounter="https://ajateshian.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
