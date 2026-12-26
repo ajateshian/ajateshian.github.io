@@ -108,6 +108,14 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
+    overflow-x: hidden;
+  }
+
+  .home {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   main {
@@ -133,7 +141,7 @@
   }
   nav.top a:hover, nav.top a:focus { color: var(--ink); }
 
-  /* ---- glyph scene band, copied from the homepage ---- */
+  /* ---- glyph scene band ---- */
   .scene { width: 100%; margin-top: 3.25rem; padding-bottom: 24px; background: #0a0a0a; }
   .scene canvas { display: block; width: 100%; height: auto; }
 
@@ -183,6 +191,7 @@
 
   @media (max-width: 600px) {
     body { align-items: stretch; }
+    .home { align-items: stretch; }
     main { padding: 28px 20px 0; }
     nav.top { gap: 1.25rem; margin-bottom: 1.35rem; }
     nav.top a { font-size: 0.86rem; }
@@ -191,48 +200,85 @@
     .bio p { font-size: 0.95rem; line-height: 1.46; margin-bottom: 0.78rem; }
     .icons { margin-top: 1.1rem; gap: 1.2rem; }
   }
+
+  /* Wide screens: bio on the left, data-center scene on the right. */
+  @media (min-width: 1200px) {
+    body {
+      align-items: stretch;
+      justify-content: center;
+    }
+    .home {
+      display: grid;
+      grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+      align-items: start;
+      align-content: start;
+      column-gap: clamp(1.75rem, 3vw, 3rem);
+      width: 100%;
+      max-width: 1440px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 56px clamp(28px, 3.2vw, 48px) 32px;
+    }
+    main {
+      max-width: none;
+      padding: 0;
+      align-self: start;
+    }
+    nav.top { margin-bottom: 1.85rem; }
+    h1 { font-size: clamp(2.35rem, 3.1vw, 3.05rem); }
+    .scene {
+      width: 100%;
+      min-width: 0;
+      margin-top: 0;
+      padding-bottom: 0;
+      align-self: center;
+    }
+  }
 </style>
 </head>
 <body>
-  <main>
-    <nav class="top" aria-label="Site">
-      <a href="/research/">Research</a>
-      <a href="/state-of-markets/">State of Markets</a>
-    </nav>
-    <h1>Alistair Ateshian</h1>
-    <div class="bio">
-      <p>I'm a master's student at <a class="inline-link" href="https://www.georgetown.edu/" target="_blank" rel="noopener">Georgetown</a> researching humanoid robots. Separately, I work at <a class="inline-link" href="https://www.digitalocean.com/" target="_blank" rel="noopener">DigitalOcean</a> and stay current with the <a class="inline-link" href="/state-of-markets/">AI buildout</a>. I previously worked in venture capital.</p>
-      <p>On the humanoid side, I’m interested in the computational infrastructure required to deploy and manage swarms of robots at scale. I recently co-authored a paper accepted at the IEEE Humanoids 2026 workshop exploring these topics.</p>
-      <p>I split my time between San Francisco and the nation's capital. You can find my research <a class="inline-link" href="/research/">here</a>, and I'm always happy to discuss research or potential partnerships over <a class="inline-link" href="mailto:alistairjateshian@gmail.com">email</a>.</p>
-    </div>
-    <nav class="icons" aria-label="Contact">
-      <a href="mailto:alistairjateshian@gmail.com" aria-label="Email">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3.25" y="5.5" width="17.5" height="13" rx="1.6"/>
-          <path d="M4.2 7.1 12 12.6 19.8 7.1"/>
-        </svg>
-      </a>
-      <a href="https://x.com/ajateshian" target="_blank" rel="me noopener" aria-label="X">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M5 4.6 19 19.4"/>
-          <path d="M19 4.6 5 19.4"/>
-        </svg>
-      </a>
-      <a href="https://www.linkedin.com/in/alistairateshian/" target="_blank" rel="me noopener" aria-label="LinkedIn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.4"/>
-          <path d="M8.1 10.6v6.1"/>
-          <circle cx="8.1" cy="7.7" r="0.85" fill="currentColor" stroke="none"/>
-          <path d="M11.5 16.7v-6.1"/>
-          <path d="M11.5 13.1c0-1.6 1-2.6 2.4-2.6 1.5 0 2.4 1 2.4 2.7v3.5"/>
-        </svg>
-      </a>
-    </nav>
-  </main>
+  <div class="home">
+    <main>
+      <nav class="top" aria-label="Site">
+        <a href="/research/">Research</a>
+        <a href="/state-of-markets/">State of Markets</a>
+      </nav>
+      <h1>Alistair Ateshian</h1>
+      <div class="bio">
+        <p>I'm a master's student at <a class="inline-link" href="https://www.georgetown.edu/" target="_blank" rel="noopener">Georgetown</a> researching humanoid robots. Separately, I work at <a class="inline-link" href="https://www.digitalocean.com/" target="_blank" rel="noopener">DigitalOcean</a> and stay current with the <a class="inline-link" href="/state-of-markets/">AI buildout</a>. I previously worked in venture capital.</p>
+        <p>On the humanoid side, I’m interested in the computational infrastructure required to deploy and manage swarms of robots at scale. I recently co-authored a paper accepted at the IEEE Humanoids 2026 workshop exploring these topics.</p>
+        <p>I split my time between San Francisco and the nation's capital. You can find my research <a class="inline-link" href="/research/">here</a>, and I'm always happy to discuss research or potential partnerships over <a class="inline-link" href="mailto:alistairjateshian@gmail.com">email</a>.</p>
+      </div>
+      <nav class="icons" aria-label="Contact">
+        <a href="mailto:alistairjateshian@gmail.com" aria-label="Email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.25" y="5.5" width="17.5" height="13" rx="1.6"/>
+            <path d="M4.2 7.1 12 12.6 19.8 7.1"/>
+          </svg>
+        </a>
+        <a href="https://x.com/ajateshian" target="_blank" rel="me noopener" aria-label="X">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 4.6 19 19.4"/>
+            <path d="M19 4.6 5 19.4"/>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/alistairateshian/" target="_blank" rel="me noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.4"/>
+            <path d="M8.1 10.6v6.1"/>
+            <circle cx="8.1" cy="7.7" r="0.85" fill="currentColor" stroke="none"/>
+            <path d="M11.5 16.7v-6.1"/>
+            <path d="M11.5 13.1c0-1.6 1-2.6 2.4-2.6 1.5 0 2.4 1 2.4 2.7v3.5"/>
+          </svg>
+        </a>
+      </nav>
+    </main>
 
-<section class="scene" aria-label="A large data center coordinating a row of humanoid robots">
-  <canvas id="glyph" role="img" aria-label="Glyph art: a large data center sends signals along a line over a row of humanoid robots, dropping into each robot's head"></canvas>
-</section>
+    <section class="scene" aria-label="A large data center coordinating a row of humanoid robots">
+      <canvas id="glyph" role="img" aria-label="Glyph art: a large data center sends signals along a line over a row of humanoid robots, dropping into each robot's head"></canvas>
+    </section>
+  </div>
 
 <script>
 (function () {
@@ -305,6 +351,15 @@
       for (let nR = 10; nR >= 6; nR--) {
         if (canFit(nR, large.rw, 'L', 6, marginLDesk, 3, 5)) {
           return Object.assign({ compact: false, kind: 'L', nR: nR, marginL: marginLDesk, marginR: 3, gapDR: 5, maxUnits: 10, minUnits: 6, spMax: 14 }, large);
+        }
+      }
+      // Side-by-side desktop columns are narrower than the old full-width band.
+      // Keep the large data center and robots, with fewer figures if needed.
+      if (window.innerWidth >= 1200) {
+        for (let nR = 5; nR >= 3; nR--) {
+          if (canFit(nR, large.rw, 'L', 4, marginLDesk, 2, 3)) {
+            return Object.assign({ compact: false, kind: 'L', nR: nR, marginL: marginLDesk, marginR: 2, gapDR: 3, maxUnits: 8, minUnits: 4, spMax: 13 }, large);
+          }
         }
       }
     }
