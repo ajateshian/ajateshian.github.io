@@ -1,8 +1,19 @@
 <!doctype html>
-<html lang="en" style="color-scheme: only dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="only dark" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      (function () {
+        var mode = "dark";
+        try {
+          var stored = localStorage.getItem("state-of-markets-theme");
+          if (stored === "light" || stored === "dark") mode = stored;
+        } catch (error) {}
+        document.documentElement.dataset.theme = mode;
+        document.documentElement.style.colorScheme = mode;
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" href="/favicon.ico" />
@@ -27,8 +38,8 @@
       href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/state-of-markets/assets/index-B6VC3lWU.js"></script>
-    <link rel="stylesheet" crossorigin href="/state-of-markets/assets/index-CsIARZo4.css">
+    <script type="module" crossorigin src="/state-of-markets/assets/index-Ch1yzv5K.js"></script>
+    <link rel="stylesheet" crossorigin href="/state-of-markets/assets/index-f6xQ-zD4.css">
   </head>
   <body>
     <div id="root"></div>
